@@ -8,7 +8,7 @@ window-title-font-family = 0xProto
 font-size = 18
 font-variation = wght=100
 font-feature = -calt, -liga, -dlig
-adjust-cell-height = 20%
+adjust-cell-height = -10%
 adjust-underline-position = 20%
 mouse-hide-while-typing = true
 unfocused-split-opacity = 1

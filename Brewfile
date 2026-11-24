@@ -11,5 +11,6 @@ brew "uv"
 brew "tree-sitter-cli"
 brew "gnu-sed"
 brew "grep"
+cask "font-0xproto"
 cask "ghostty"
 
