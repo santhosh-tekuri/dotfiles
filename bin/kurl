@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+
+set -e
+
+headers=$(mktemp)
+body=$(mktemp)
+
+function cleanup() {
+    rm "$headers"
+    rm "$body"
+}
+trap 'exit 131' QUIT
+trap 'cleanup' EXIT
+
+content_type=$(curl -s -D "$headers" -o "$body" -w "%{content_type}" "$@")
+
+awk '
+BEGIN {
+    GREEN = "\033[32m"
+    RED = "\033[31m"
+    YELLOW = "\033[33m"
+    RESET = "\033[0m"
+}
+NR==1 {
+    sp = index($0, " ")
+    ch = substr($0, sp+1, 1)
+    clr= (ch=="4" || ch=="5") ? RED : GREEN
+    print clr $0 RESET
+}
+NR>1 {
+    colon = index($0, ":")
+    if (colon>0) {
+        print YELLOW substr($0, 1, colon-1) RESET substr($0, colon)
+    }else{
+        print $0
+    }
+}
+' "$headers"
+
+if command -v jq &> /dev/null && [[ "$content_type" == *"/json"* ]]; then
+    jq . "$body"
+else
+    cat "$body"
+fi
