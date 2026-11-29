@@ -12,7 +12,34 @@ function cleanup() {
 trap 'exit 131' QUIT
 trap 'cleanup' EXIT
 
-content_type=$(curl -s -D "$headers" -o "$body" -w "%{content_type}" "$@")
+cmd=(curl -sS -D "$headers" -o "$body" -w "%{content_type}")
+if [[ "$1" != "--" ]] && [[ "$1" != *:* ]]; then
+    method=$(printf '%s' "$1" | tr '[:lower:]' '[:upper:]')
+    cmd+=(-X "$method")
+    shift
+fi
+cmd+=(--url "$1")
+shift
+
+while [[ $# -gt 0 ]]; do
+    if [[ "$1" == *==* ]]; then
+        key="${1%%==*}"
+        val="${1#*==}"
+        cmd+=(--url-query "$key=$val")
+        shift
+    elif [[ "$1" == *:* ]]; then
+        cmd+=(-H "$1")
+        shift
+    elif [[ "$1" == "--" ]]; then
+        shift
+        break
+    else
+        break
+    fi
+done
+cmd+=("$@")
+[[ "$DEBUG" == "1" ]] && echo "${cmd[@]}"
+content_type=$("${cmd[@]}")
 
 awk '
 BEGIN {
