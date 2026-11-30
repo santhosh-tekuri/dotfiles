@@ -41,18 +41,23 @@ cmd+=("$@")
 [[ "$DEBUG" == "1" ]] && echo "${cmd[@]}"
 content_type=$("${cmd[@]}")
 
-awk '
+if [ -t 1 ]; then
+    awk '
 BEGIN {
     GREEN = "\033[32m"
     RED = "\033[31m"
     YELLOW = "\033[33m"
     RESET = "\033[0m"
+    CLR["1"] = "\033[37;40m"
+    CLR["2"] = "\033[37;42m"
+    CLR["3"] = "\033[37;43m"
+    CLR["4"] = "\033[37;41m"
+    CLR["5"] = "\033[37;49m"
 }
 NR==1 {
     sp = index($0, " ")
     ch = substr($0, sp+1, 1)
-    clr= (ch=="4" || ch=="5") ? RED : GREEN
-    print clr $0 RESET
+    print CLR[ch] $0 RESET
 }
 NR>1 {
     colon = index($0, ":")
@@ -63,6 +68,7 @@ NR>1 {
     }
 }
 ' "$headers"
+fi
 
 if command -v jq &> /dev/null && [[ "$content_type" == *"/json"* ]]; then
     jq . "$body"
