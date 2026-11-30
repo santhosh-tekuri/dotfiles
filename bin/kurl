@@ -2,6 +2,22 @@
 
 set -e
 
+if [ $# == 0 ]; then
+    >&2 cat << 'EOF'
+curl alternative with syntax highlight
+
+Usage: kurl [METHOD] URL [ITEM...] [CURL_FLAGS]
+
+Examples:
+    kurl POST https://httpbin.org/anything headerName:headerVal qpName==qpVal -k --http1.1
+    kurl POST https://httpbin.org/anything headerName:headerVal qpName==qpVal -- --json @body.json
+
+Environment Vars:
+    DEBUG=1     prints curl command
+EOF
+    exit 1
+fi
+
 headers=$(mktemp)
 body=$(mktemp)
 
