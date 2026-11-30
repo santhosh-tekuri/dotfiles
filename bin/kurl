@@ -38,6 +38,9 @@ while [[ $# -gt 0 ]]; do
     fi
 done
 cmd+=("$@")
+if [ ! -t 0 ]; then
+    cmd+=("--data-binary" "@-")
+fi
 [[ "$DEBUG" == "1" ]] && echo "${cmd[@]}" "-i" && echo
 cmd+=(-sS -D "$headers" -o "$body" -w "%{content_type}")
 content_type=$("${cmd[@]}")
