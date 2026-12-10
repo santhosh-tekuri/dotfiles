@@ -33,8 +33,15 @@ vim.api.nvim_create_autocmd('TextYankPost', {
     callback = function()
         if vim.v.operator == 'y' then
             vim.fn.setreg("+", vim.fn.getreg("0"))
-            vim.hl.on_yank({ higroup = 'IncSearch', timeout = 600 })
+            vim.hl.hl_op({ higroup = 'IncSearch', timeout = 600 })
         end
+    end,
+})
+
+vim.api.nvim_create_autocmd('TextPutPost', {
+    desc = "Hilight on paste",
+    callback = function()
+        vim.hl.hl_op({ higroup = 'IncSearch', timeout = 600 })
     end,
 })
 
@@ -87,24 +94,31 @@ vim.api.nvim_create_autocmd("LspProgress", {
     end,
 })
 
-vim.api.nvim_create_autocmd({ 'BufWinEnter', 'BufModifiedSet', 'DiagnosticChanged' }, {
-    desc = "show file name with diagnostic hint in ruler",
-    callback = function()
-        local function group(bufnr)
-            for _, name in ipairs({ "ERROR", "WARN", "INFO", "HINT" }) do
-                local n = #vim.diagnostic.count(bufnr, { severity = vim.diagnostic.severity[name] })
-                if n > 0 then
-                    return '%#DiagnosticVirtualText' .. string.lower(name) .. "#"
-                end
+
+local function update_filename_in_ruler()
+    local function group(bufnr)
+        for _, name in ipairs({ "ERROR", "WARN", "INFO", "HINT" }) do
+            local n = #vim.diagnostic.count(bufnr, { severity = vim.diagnostic.severity[name] })
+            if n > 0 then
+                return '%#DiagnosticVirtualText' .. string.lower(name) .. "#"
             end
-            return ""
         end
-        local s = "%=" .. group(nil) .. "%t"
-        s = s .. (vim.bo.modified and '*' or ' ')
-        s = s .. "%0* %7(%l,%c%)"
-        s = "%60(" .. s .. "%)"
-        if vim.o.rulerformat ~= s then
-            vim.opt.rulerformat = s
-        end
+        return ""
     end
+    local s = "%=" .. group(nil) .. "%t"
+    s = s .. (vim.bo.modified and '*' or ' ')
+    s = s .. "%0* %7(%l,%c%)"
+    s = "%60(" .. s .. "%)"
+    if vim.o.rulerformat ~= s then
+        vim.opt.rulerformat = s
+    end
+end
+vim.api.nvim_create_autocmd({ 'BufWinEnter', 'DiagnosticChanged' }, {
+    desc = "show file name with diagnostic hint in ruler",
+    callback = update_filename_in_ruler
+})
+vim.api.nvim_create_autocmd("OptionSet", {
+    desc = "show file name with diagnostic hint in ruler",
+    pattern = "modified",
+    callback = update_filename_in_ruler
 })
